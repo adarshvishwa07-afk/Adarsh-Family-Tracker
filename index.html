@@ -1,0 +1,252 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Adarsh Family Tracker</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#f2f7ff;
+ color:#183153;
+}
+header{
+ background:#1769db;
+ color:white;
+ padding:22px;
+ text-align:center;
+}
+header h2{margin:0}
+.container{
+ max-width:550px;
+ margin:22px auto;
+ padding:15px;
+}
+.card{
+ background:white;
+ padding:22px;
+ border-radius:18px;
+ margin-bottom:17px;
+ box-shadow:0 4px 18px #193b6512;
+}
+h3{margin-top:0;color:#1769db}
+.info{
+ padding:12px;
+ background:#eff6ff;
+ border-radius:10px;
+ margin:10px 0;
+}
+button{
+ width:100%;
+ padding:14px;
+ border:0;
+ border-radius:10px;
+ margin-top:10px;
+ font-size:16px;
+ font-weight:bold;
+ cursor:pointer;
+}
+.primary{background:#1769db;color:white}
+.green{background:#16a36a;color:white}
+.dark{background:#183153;color:white}
+a{
+ display:block;
+ text-decoration:none;
+ text-align:center;
+ padding:14px;
+ border-radius:10px;
+ color:white;
+ margin-top:10px;
+ font-weight:bold;
+}
+.call{background:#16a36a}
+.whatsapp{background:#20b96b}
+.small{font-size:13px;color:#63758c}
+#status{color:#1769db;font-weight:bold}
+footer{text-align:center;color:#718096;padding:20px}
+</style>
+</head>
+
+<body>
+
+<header>
+<h2>Adarsh Family Tracker</h2>
+<p>Your Family • Your Safety</p>
+</header>
+
+<div class="container">
+
+<div class="card">
+<h3>Owner Profile</h3>
+
+<div class="info">
+<strong>Name:</strong> Adarsh Vishwakarma
+</div>
+
+<div class="info">
+<strong>Mobile:</strong> 9794266207
+</div>
+
+<div class="info">
+<strong>Location:</strong>
+<p id="location">Location not updated</p>
+</div>
+
+<div class="info">
+<strong>Last Updated:</strong>
+<p id="updated">Not available</p>
+</div>
+
+<p id="status">Location sharing is OFF</p>
+
+<button class="primary" onclick="getLocation()">
+Sync Now / Get Location
+</button>
+
+<button class="green" onclick="startSharing()">
+Start Hourly Updates
+</button>
+
+<button class="dark" onclick="stopSharing()">
+Stop Sharing
+</button>
+
+<a id="map" class="primary"
+href="#" target="_blank" style="display:none">
+View on Google Maps
+</a>
+</div>
+
+<div class="card">
+<h3>Contact Adarsh</h3>
+
+<a class="call"
+href="tel:+919794266207">
+Call Now
+</a>
+
+<a class="whatsapp"
+href="https://wa.me/919794266207"
+target="_blank">
+WhatsApp Message
+</a>
+</div>
+
+<div class="card">
+<h3>Family Access</h3>
+<p class="small">
+Family invitation and secure member login
+will be activated after backend setup.
+</p>
+<p id="familyStatus">Private access setup pending.</p>
+</div>
+
+<div class="card">
+<h3>Privacy & Security</h3>
+<p class="small">
+Location permission is requested from the
+device owner. You can stop sharing anytime.
+</p>
+</div>
+
+</div>
+
+<footer>
+Adarsh Family Tracker © 2026
+</footer>
+
+<script>
+let sharing = false;
+let timer = null;
+let currentLocation = null;
+
+function getLocation(){
+
+ if(!navigator.geolocation){
+  alert("Your browser does not support GPS.");
+  return;
+ }
+
+ document.getElementById("status").innerText =
+ "Getting your location...";
+
+ navigator.geolocation.getCurrentPosition(
+
+ function(position){
+
+  const lat = position.coords.latitude;
+  const lon = position.coords.longitude;
+
+  currentLocation = {lat,lon};
+
+  document.getElementById("location").innerText =
+   lat.toFixed(6)+", "+lon.toFixed(6);
+
+  document.getElementById("updated").innerText =
+   new Date().toLocaleString("en-IN");
+
+  const map = document.getElementById("map");
+
+  map.href =
+   "https://www.google.com/maps?q="+lat+","+lon;
+
+  map.style.display = "block";
+
+  document.getElementById("status").innerText =
+   sharing ? "Hourly sharing is ON" :
+   "Location fetched successfully";
+
+ },
+
+ function(error){
+
+  document.getElementById("status").innerText =
+   "Location unavailable";
+
+  alert("Please allow location permission and try again.");
+
+ },
+ {
+  enableHighAccuracy:true,
+  timeout:15000,
+  maximumAge:0
+ }
+ );
+}
+
+function startSharing(){
+
+ if(sharing) return;
+
+ sharing = true;
+ getLocation();
+
+ timer = setInterval(function(){
+  if(sharing) getLocation();
+ }, 60*60*1000);
+
+ document.getElementById("status").innerText =
+  "Hourly updates ON (while page is active)";
+}
+
+function stopSharing(){
+
+ sharing = false;
+
+ if(timer){
+  clearInterval(timer);
+  timer = null;
+ }
+
+ document.getElementById("status").innerText =
+  "Location sharing is OFF";
+}
+</script>
+
+</body>
+  </html>
+  
